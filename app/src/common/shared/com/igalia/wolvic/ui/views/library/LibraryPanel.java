@@ -18,6 +18,7 @@ import com.igalia.wolvic.R;
 import com.igalia.wolvic.VRBrowserActivity;
 import com.igalia.wolvic.VRBrowserApplication;
 import com.igalia.wolvic.addons.views.AddonsView;
+import com.igalia.wolvic.browser.engine.SessionStore;
 import com.igalia.wolvic.databinding.LibraryBinding;
 import com.igalia.wolvic.ui.delegates.LibraryNavigationDelegate;
 import com.igalia.wolvic.ui.widgets.WidgetManagerDelegate;
@@ -87,17 +88,21 @@ public class LibraryPanel extends FrameLayout {
         mBinding.searchBar.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String s) {
+                updateNewFolderButtonState(s);
                 mCurrentView.updateSearchFilter(s.toLowerCase());
                 return true;
             }
 
             @Override
             public boolean onQueryTextChange(String s) {
+                updateNewFolderButtonState(s);
                 mCurrentView.updateSearchFilter(s.toLowerCase());
                 return true;
             }
         });
+        mBinding.newFolderButton.setOnClickListener(v -> mBookmarksView.onNewFolder(v));
         mBinding.searchBar.setOnCloseListener(() -> {
+            updateNewFolderButtonState("");
             mCurrentView.updateSearchFilter("");
             return true;
         });
@@ -222,7 +227,7 @@ public class LibraryPanel extends FrameLayout {
 
         mBinding.tabcontent.removeAllViews();
 
-        if (BuildConfig.FLAVOR_backend.equals("chromium")) {
+        if (!SessionStore.get().getWebExtensionRuntime().areExtensionsSupported()) {
             mBinding.addons.setVisibility(View.GONE);
         }
 
@@ -262,6 +267,14 @@ public class LibraryPanel extends FrameLayout {
         mBinding.searchBar.setQuery("", false);
         mBinding.searchBar.clearFocus();
         mBinding.searchBar.setVisibility(mCurrentView.supportsSearch() ? View.VISIBLE : View.INVISIBLE);
+        mBinding.newFolderButton.setVisibility(mCurrentView == mBookmarksView ? View.VISIBLE : View.GONE);
+    }
+
+    // New folders are not shown while a search filter is active, so the button is disabled then.
+    private void updateNewFolderButtonState(@NonNull String searchQuery) {
+        boolean enabled = searchQuery.isEmpty();
+        mBinding.newFolderButton.setEnabled(enabled);
+        mBinding.newFolderButton.setAlpha(enabled ? 1.0f : 0.4f);
     }
 
     private void selectBookmarks() {

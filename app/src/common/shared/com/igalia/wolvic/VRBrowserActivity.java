@@ -114,9 +114,6 @@ import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
 
 import kotlinx.coroutines.CoroutineScope;
 
@@ -210,8 +207,8 @@ public class VRBrowserActivity extends PlatformActivity implements WidgetManager
     private static final long RESTRICTED_RESTART_WINDOW_MS = 10_000L;
     // How far the window travels for a given amount of hand travel. The distance range
     // spanned by window_world_z_min..max is wider than a comfortable reach, so the hand
-    // needs amplifying to cover it: at 2.0 half a reach covers the whole range.
-    private static final float WINDOW_MOVE_GAIN = 2.0f;
+    // needs amplifying to cover it.
+    private static final float WINDOW_MOVE_GAIN = 5.0f;
 
     ConcurrentHashMap<Integer, Widget> mWidgets;
     private int mWidgetHandleIndex = 1;
@@ -251,8 +248,7 @@ public class VRBrowserActivity extends PlatformActivity implements WidgetManager
     private boolean mHideWebXRIntersitial = false;
     private FragmentController mFragmentController;
     private LinkedHashMap<Integer, WidgetPlacement> mPendingNativeWidgetUpdates = new LinkedHashMap<>();
-    private ScheduledThreadPoolExecutor mPendingNativeWidgetUpdatesExecutor = new ScheduledThreadPoolExecutor(1);
-    private ScheduledFuture<?> mNativeWidgetUpdatesTask = null;
+    private boolean mWindowMoveActive = false;
     private Media mPrevActiveMedia = null;
     private boolean mIsPassthroughEnabled = false;
     private boolean mIsHandTrackingEnabled = true;
@@ -463,11 +459,6 @@ public class VRBrowserActivity extends PlatformActivity implements WidgetManager
 
             @Override
             public void onWindowVideoAvailabilityChanged(@NonNull WindowWidget aWindow) {
-                @CPULevelFlags int cpuLevel = mWindows.isVideoAvailable() ? WidgetManagerDelegate.CPU_LEVEL_HIGH :
-                        WidgetManagerDelegate.CPU_LEVEL_NORMAL;
-
-                queueRunnable(() -> setCPULevelNative(cpuLevel));
-
                 if (mPlatformPlugin != null) {
                     mPlatformPlugin.onVideoAvailabilityChange();
                 }
@@ -1676,15 +1667,16 @@ public class VRBrowserActivity extends PlatformActivity implements WidgetManager
     }
 
     private void enqueueUpdateWidgetNativeCall(int handle, WidgetPlacement placement) {
+        final boolean noPendingWidgetUpdates = mPendingNativeWidgetUpdates.isEmpty();
         mPendingNativeWidgetUpdates.put(handle, placement);
 
-        if (mNativeWidgetUpdatesTask == null || mNativeWidgetUpdatesTask.isDone()) {
-            mNativeWidgetUpdatesTask = mPendingNativeWidgetUpdatesExecutor.schedule(() -> {
+        if (noPendingWidgetUpdates) {
+            mHandler.postDelayed(() -> {
                 for (Map.Entry<Integer, WidgetPlacement> entry : mPendingNativeWidgetUpdates.entrySet()) {
                     queueRunnable(() -> updateWidgetNative(entry.getKey(), entry.getValue()));
                 }
                 mPendingNativeWidgetUpdates.clear();
-            }, UPDATE_NATIVE_WIDGETS_DELAY, TimeUnit.MILLISECONDS);
+            }, mWindowMoveActive ? 0 : UPDATE_NATIVE_WIDGETS_DELAY);
         }
     }
 
@@ -1803,11 +1795,13 @@ public class VRBrowserActivity extends PlatformActivity implements WidgetManager
     @Override
     public void startWindowMove() {
         SettingsStore.getInstance(this).setHeadLockEnabled(false);
+        mWindowMoveActive = true;
         setLockMode(WidgetManagerDelegate.CONTROLLER_LOCK);
     }
 
     @Override
     public void finishWindowMove() {
+        mWindowMoveActive = false;
         setLockMode(WidgetManagerDelegate.NO_LOCK);
     }
 
@@ -2356,7 +2350,6 @@ public class VRBrowserActivity extends PlatformActivity implements WidgetManager
     private native void runCallbackNative(long aCallback);
     private native void deleteCallbackNative(long aCallback);
     private native void setCylinderDensityNative(float aDensity);
-    private native void setCPULevelNative(@CPULevelFlags int aCPULevel);
     private native void setWebXRIntersitialStateNative(@WebXRInterstitialState int aState);
     private native void setIsServo(boolean aIsServo);
     private native void setPointerModeNative(@PointerMode int aMode);

@@ -1314,6 +1314,48 @@
          bookmarks are synced with the Mozilla account. -->
     <string name="bookmarks_sync">Sync</string>
 
+    <!-- This string is the title of the dialog used to create a new bookmark folder in the
+         bookmarks panel. -->
+    <string name="bookmarks_new_folder_title">New Folder</string>
+
+    <!-- This string is the description shown in the dialog used to create a new bookmark folder,
+         above the field where the name of the folder is entered. -->
+    <string name="bookmarks_new_folder_message">Enter the name of the new bookmarks folder</string>
+
+    <!-- Tooltip of the button in the bookmarks panel that creates a new folder. -->
+    <string name="bookmarks_new_folder_tooltip">New folder</string>
+
+    <!-- This string is the title of the dialog that asks for confirmation before deleting a
+         bookmark folder. -->
+    <string name="bookmarks_delete_folder_title">Delete Folder</string>
+
+    <!-- This string is the text of the dialog that asks for confirmation before deleting a
+         bookmark folder. %1$s is the name of the folder. -->
+    <string name="bookmarks_delete_folder_body">Are you sure you want to delete the folder \"%1$s\"? All the bookmarks and folders inside it will be deleted too.</string>
+
+    <!-- This string is the title of the dialog used to edit a bookmark in the bookmarks panel. -->
+    <string name="bookmarks_edit_title">Edit bookmark</string>
+
+    <!-- This string labels the text field with the title of the bookmark in the edit bookmark dialog. -->
+    <string name="bookmarks_edit_title_label">Title</string>
+
+    <!-- This string labels the text field with the web address of the bookmark in the edit bookmark dialog. -->
+    <string name="bookmarks_edit_url_label">URL</string>
+
+    <!-- This string labels the drop-down list used to choose the folder that contains the bookmark
+         in the edit bookmark dialog. -->
+    <string name="bookmarks_edit_folder_label">Folder</string>
+
+    <!-- This string labels the button that saves the changes in the edit bookmark dialog. -->
+    <string name="bookmarks_dialog_save">Save</string>
+
+    <!-- This string labels the button that dismisses the edit bookmark dialog without making changes. -->
+    <string name="bookmarks_dialog_cancel">Cancel</string>
+
+    <!-- This string is displayed in the bookmarks context menu, shown when the more button is
+         pressed in a bookmark. It lets the user edit the title, address and folder of the bookmark. -->
+    <string name="bookmarks_context_menu_edit">Edit</string>
+
     <!-- This string is displayed as the title of the history list, which contains the user's visited websites. -->
     <string name="history_title">History</string>
 
@@ -2499,6 +2541,18 @@ the Select` button. When clicked it bookmarks all the previously selected tabs -
 
     <!-- This string is displayed in the body of the error dialog shown when downloaded addon installation is blocked. -->
     <string name="download_addon_install_blocked_permissions_body">Allow storage permissions in Privacy Options to proceed.</string>
+
+    <!-- This string is displayed in the title of the dialog shown when a local addon was successfully installed. -->
+    <string name="download_addon_install_success">Addon installed</string>
+
+    <!-- This string is displayed in the body of the dialog shown when a local addon was successfully installed. The placeholder is the addon file name. -->
+    <string name="download_addon_install_success_body">%1$s was installed successfully.</string>
+
+    <!-- This string is displayed in the title of the error dialog shown when a local addon could not be installed. -->
+    <string name="download_addon_install_failed">Addon installation failed</string>
+
+    <!-- This string is displayed in the body of the error dialog shown when a local addon could not be installed. The placeholder is the addon file name. -->
+    <string name="download_addon_install_failed_body">%1$s could not be installed. The file may be invalid or corrupted.</string>
 
     <!-- This string is shown in the body of the error dialog displayed when the user is trying to download an environment in the external storage
     but hasn't granted the permission. -->
