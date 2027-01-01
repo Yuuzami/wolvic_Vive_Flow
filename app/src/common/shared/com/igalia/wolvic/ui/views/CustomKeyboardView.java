@@ -141,9 +141,6 @@ public class CustomKeyboardView extends View implements View.OnClickListener {
 
     private static final boolean DEBUG = false;
     private static final int NOT_A_KEY = -1;
-    // OpenXR hand-tracking pointers can report negative device ids (e.g. -1 for the
-    // left hand), which would crash the per-device hover arrays below.
-    private static final int INVALID_DEVICE_ID = -1;
     private static final int[] KEY_DELETE = { Keyboard.KEYCODE_DELETE };
     private static int[] LONG_PRESSABLE_STATE_SET = { android.R.attr.state_hovered };
 
@@ -220,8 +217,10 @@ public class CustomKeyboardView extends View implements View.OnClickListener {
     private int mLastCodeY;
     private int mCurrentKey = NOT_A_KEY;
     // Fork
-    private int[] mHoveredKey = new int[3];
-    private int[] mPrevHoveredKey = new int[3];
+    // Indexed by input device id: two controllers followed by two tracked hands.
+    private static final int MAX_INPUT_DEVICES = 4;
+    private int[] mHoveredKey = new int[MAX_INPUT_DEVICES];
+    private int[] mPrevHoveredKey = new int[MAX_INPUT_DEVICES];
     private int mDownKey = NOT_A_KEY;
     private long mLastKeyTime;
     private long mCurrentKeyTime;
@@ -1272,7 +1271,7 @@ public class CustomKeyboardView extends View implements View.OnClickListener {
         }
 
         int deviceId = event.getDeviceId();
-        if (deviceId == INVALID_DEVICE_ID) {
+        if (deviceId < 0 || deviceId >= MAX_INPUT_DEVICES) {
             return result;
         }
         mPrevHoveredKey[deviceId] = mHoveredKey[deviceId];
